@@ -15,14 +15,22 @@ jobs:
       - run: cmake -B build -DTINGLE_TESTS=ON "-DJUCE_WEBVIEW2_PACKAGE_LOCATION=$(cygpath -m "$PWD/packages")"
       - run: cmake --build build --config Release --parallel
       - run: build/TingleTests_artefacts/Release/TingleTests.exe
-      - name: Validate the plugin
-        run: |
-          curl -sSfL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip
-          unzip -qo pluginval.zip -d pluginval
-          ./pluginval/pluginval.exe --strictness-level 5 --validate-in-process --validate "$(cygpath -w "$PWD/build/Tingle_artefacts/Release/VST3/Tingle.vst3")"
       - uses: actions/upload-artifact@v4
         with:
           name: Tingle-Windows
           path: |
             tingle/build/Tingle_artefacts/Release/VST3
             tingle/build/Tingle_artefacts/Release/Standalone
+      - name: Validate the plugin
+        run: |
+          curl -sSfL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip
+          7z x -y -opluginval pluginval.zip > /dev/null
+          ./pluginval/pluginval.exe --strictness-level 5 --validate-in-process --validate "$(cygpath -w "$PWD/build/Tingle_artefacts/Release/VST3/Tingle.vst3")"
+      - name: Open the app and press Random ASMR
+        if: always()
+        continue-on-error: true
+        shell: pwsh
+        run: ./Tests/screenshot.ps1 -App "$PWD/build/Tingle_artefacts/Release/Standalone/Tingle.exe" -Out "$PWD/shots"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: Tingle-screenshots, path: tingle/shots }
