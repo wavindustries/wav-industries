@@ -19,6 +19,8 @@ public:
     bool suspended() const { return paused; }
     bool resume();
     void copyIn(uint32_t a, const std::vector<uint8_t>& bytes);         // straight into RAM
+    const std::vector<uint8_t>& memory() const { return ram; }
+    void restore(const std::vector<uint8_t>& saved) { reset(); if (saved.size() == ram.size()) ram = saved; }       // back to a saved memory()
     bool call(uint32_t address, uint32_t arg0);         // false: illegal opcode or runaway
     uint32_t lastPc() const { return pc; }
     uint8_t  rd8 (uint32_t a) const;

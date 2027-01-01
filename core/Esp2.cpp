@@ -44,7 +44,9 @@ void Esp2::hostWrite(uint32_t a, uint8_t v) {
     a &= 0x3fff;
     if (a >= 0x2000) { if (a < 0x2008) cfg[a & 7] = v; return; }
     stage[a & 3] = v; if ((a & 3) != 3) return;
-    const uint32_t n = a >> 2 & 0x3ff; const bool core1 = a & 0x1000; if (!core1) return;      // the mixer core is not emulated
+    const uint32_t n = a >> 2 & 0x3ff; const bool core1 = a & 0x1000;
+    if ((cfg[3] & 3) == 3) { latch = core1 ? prog[n] : other[n]; return; }
+    if (!core1) { if (!(cfg[3] & 3)) other[n] = (uint32_t(stage[0]) | uint32_t(stage[1]) << 8 | uint32_t(stage[2]) << 16 | uint32_t(stage[3]) << 24) & 0xfffffff; return; }      // the mixer core is only remembered, not run
     const uint8_t* b = stage; auto adv = [n](uint32_t k) { return std::min(n + k, kWords - 1); };
     switch (cfg[3] & 3) {
     case 0: setWord(n, uint32_t(b[0]) | uint32_t(b[1]) << 8 | uint32_t(b[2]) << 16 | uint32_t(b[3]) << 24); break;
@@ -79,7 +81,7 @@ void Esp2::memory(int c, uint8_t f) {
     }
 }
 void Esp2::process(int32_t inL, int32_t inR, int32_t& outL, int32_t& outR) {
-    gat(0x71) = sat24(inL); gat(0x75) = sat24(inR);
+    gat(port[0]) = sat24(inL); gat(port[1]) = sat24(inR);
     uint32_t pc = 0; int32_t jumpAt = -1; uint32_t jumpTo = 0; nextCmd = 0; next.on = cur.on = false;
     for (int c = 0; c < int(kActive); ++c) {
         // Past the last instruction everything in flight settles within a few slots; skip the idle rest of the frame.
@@ -141,6 +143,6 @@ void Esp2::process(int32_t inL, int32_t inR, int32_t& outL, int32_t& outR) {
         }
         A.h[hp] = A.v; B.h[hp] = B.v; if (++hp == 3) hp = 0;
     }
-    outL = at(0x13); outR = at(0x19); ipos = (ipos - 1) & 255; epos = (epos - 1) & 0x7ffff;
+    outL = at(port[2]); outR = at(port[3]); ipos = (ipos - 1) & 255; epos = (epos - 1) & 0x7ffff;
 }
 }

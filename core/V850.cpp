@@ -107,6 +107,8 @@ bool V850::step() {
         if (w & 1) { r[r2] = rd16(r[r1] + uint32_t(d16 & ~1)); return true; }
         const unsigned r3 = w >> 11, x = w & 0x7ff;
         if (x == 0x160) return true;            // di / ei
+        if (x == 0x040) { if (r1 != 5) return false; r[r2] = uint32_t(Z) | uint32_t(S) << 1 | uint32_t(OV) << 2 | uint32_t(CY) << 3; return true; }     // stsr psw
+        if (x == 0x020) { if (r2 != 5) return false; const uint32_t v = r[r1]; Z = v & 1; S = v & 2; OV = v & 4; CY = v & 8; return true; }           // ldsr psw
         if (x == 0x000) { r[r2] = cond(r1 & 15); return true; }
         if (x == 0x080 || x == 0x0a0 || x == 0x0c0) { const unsigned n = r[r1] & 31; uint32_t v = r[r2];
             v = x == 0x080 ? v >> n : x == 0x0a0 ? uint32_t(int32_t(v) >> n) : v << n; r[r2] = v; logic(v); return true; }
