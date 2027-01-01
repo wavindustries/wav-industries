@@ -1,7 +1,7 @@
-name: Build Windows VST3
+name: Build Gloss Comp
 on: [push, workflow_dispatch]
 jobs:
-  build:
+  windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -11,3 +11,28 @@ jobs:
         with:
           name: GlossComp-VST3
           path: build/GlossComp_artefacts/Release/VST3/
+  mac:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13
+      - run: cmake --build build --config Release --parallel
+      # Ad-hoc sign (Apple silicon needs a signature) and zip, because artifact upload drops file permissions.
+      - run: |
+          cd build/GlossComp_artefacts/Release
+          for b in "VST3/Gloss Comp.vst3" "AU/Gloss Comp.component" "Standalone/Gloss Comp.app"; do
+            codesign --force --deep -s - "$b"
+            codesign --verify --deep "$b"
+            lipo -info "$b/Contents/MacOS/Gloss Comp"
+          done
+          mkdir out && cp -R "VST3/Gloss Comp.vst3" "AU/Gloss Comp.component" "Standalone/Gloss Comp.app" "$GITHUB_WORKSPACE/ICON-CREDITS.txt" out/
+          ditto -c -k out "$GITHUB_WORKSPACE/GlossComp-Mac.zip"
+      - name: Validate the Audio Unit
+        run: |
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R "build/GlossComp_artefacts/Release/AU/Gloss Comp.component" ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar || true
+          sleep 5
+          auval -v aufx Glc1 Wavi
+      - uses: actions/upload-artifact@v4
+        with: { name: GlossComp-Mac, path: GlossComp-Mac.zip }

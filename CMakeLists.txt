@@ -7,13 +7,19 @@ FetchContent_Declare(JUCE GIT_REPOSITORY https://github.com/juce-framework/JUCE.
                      GIT_TAG 8.0.4 GIT_SHALLOW TRUE)
 FetchContent_MakeAvailable(JUCE)
 
+set(GLOSS_FORMATS VST3 Standalone)
+if(APPLE)
+    list(APPEND GLOSS_FORMATS AU)
+endif()
+
 juce_add_plugin(GlossComp
     PRODUCT_NAME "Gloss Comp"
     COMPANY_NAME ".wav industries"
     BUNDLE_ID com.wavindustries.glosscomp
     PLUGIN_MANUFACTURER_CODE Wavi
     PLUGIN_CODE Glc1
-    FORMATS VST3 Standalone
+    FORMATS ${GLOSS_FORMATS}
+    AU_MAIN_TYPE kAudioUnitType_Effect
     VST3_CATEGORIES Fx Dynamics)
 
 juce_add_binary_data(GlossIcons SOURCES
