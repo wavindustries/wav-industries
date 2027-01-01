@@ -1,0 +1,16 @@
+#pragma once
+#include "Plugin.h"
+class FxEditor final : public juce::AudioProcessorEditor, private juce::Timer, public juce::FileDragAndDropTarget {
+public:
+    explicit FxEditor(FxProcessor&);
+    ~FxEditor() override { setLookAndFeel(nullptr); }
+    void paint(juce::Graphics&) override; void resized() override;
+    bool isInterestedInFileDrag(const juce::StringArray&) override { return true; }
+    void filesDropped(const juce::StringArray& f, int, int) override { load(juce::File(f[0])); }
+private:
+    struct Look : juce::LookAndFeel_V4 { Look(); void drawRotarySlider(juce::Graphics&, int, int, int, int, float, float, float, juce::Slider&) override; } look;
+    FxProcessor& proc; juce::ComboBox effect; juce::Slider knobs[3], in, out; juce::Label labels[3], inL, outL, status; juce::TextButton loadB{"Load firmware..."}; juce::ToggleButton bypass{"Bypass"};
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> ea; std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> sa[5]; std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> ba;
+    std::unique_ptr<juce::FileChooser> chooser; juce::String error; int shown = -1;
+    void load(const juce::File&); void timerCallback() override;
+};
