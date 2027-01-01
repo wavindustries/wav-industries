@@ -1,12 +1,29 @@
 name: build
 on: [push, workflow_dispatch]
 jobs:
-  plugin:
-    strategy: { matrix: { os: [macos-latest, windows-latest] } }
-    runs-on: ${{ matrix.os }}
+  windows:
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release ${{ runner.os == 'macOS' && '"-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64"' || '' }}
+      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build --config Release --parallel
       - uses: actions/upload-artifact@v4
-        with: { name: "MR2FX-${{ runner.os }}", path: build/MR2FX_artefacts/Release }
+        with: { name: MR2FX-Windows, path: build/MR2FX_artefacts/Release }
+  mac:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13
+      - run: cmake --build build --config Release --parallel
+      # Ad-hoc sign (Apple silicon needs a signature) and zip, because artifact upload drops file permissions.
+      - run: |
+          cd build/MR2FX_artefacts/Release
+          for b in "VST3/MR2 FX.vst3" "AU/MR2 FX.component" "Standalone/MR2 FX.app"; do
+            codesign --force --deep -s - "$b"
+            codesign --verify --deep "$b"
+            lipo -info "$b/Contents/MacOS/MR2 FX"
+          done
+          mkdir out && cp -R "VST3/MR2 FX.vst3" "AU/MR2 FX.component" "Standalone/MR2 FX.app" out/
+          ditto -c -k out "$GITHUB_WORKSPACE/MR2FX-Mac.zip"
+      - uses: actions/upload-artifact@v4
+        with: { name: MR2FX-Mac, path: MR2FX-Mac.zip }
