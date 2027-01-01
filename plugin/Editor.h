@@ -9,8 +9,8 @@ public:
     void filesDropped(const juce::StringArray& f, int, int) override { load(juce::File(f[0])); }
 private:
     struct Look : juce::LookAndFeel_V4 { Look(); void drawRotarySlider(juce::Graphics&, int, int, int, int, float, float, float, juce::Slider&) override; } look;
-    FxProcessor& proc; juce::ComboBox effect; juce::Slider knobs[3], in, out; juce::Label labels[3], inL, outL, status; juce::TextButton loadB{"Load firmware..."}; juce::ToggleButton bypass{"Bypass"};
-    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> ea; std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> sa[5]; std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> ba;
-    std::unique_ptr<juce::FileChooser> chooser; juce::String error; int shown = -1;
+    FxProcessor& proc; juce::ComboBox effect, patch, machine; juce::Slider macros[6]; juce::Label macroL[6], chain; juce::Slider knobs[3], in, out; juce::Label labels[3], inL, outL, status; juce::TextButton loadB{"Load firmware..."}; juce::ToggleButton bypass{"Bypass"};
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> ea, ma;  std::unique_ptr<juce::ParameterAttachment> pa; std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> xa[6]; FxProcessor::Patches list; std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> sa[5]; std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> ba;
+    std::unique_ptr<juce::FileChooser> chooser; juce::String error; int shown = -1, shownMachine = -1, shownPatch = -1; void fillPatches(); void setMachine(int);
     void load(const juce::File&); void timerCallback() override;
 };

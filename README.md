@@ -1,5 +1,6 @@
 # MR2 FX
-Runs the 26 SP-303 effects as a VST3 / AU / standalone, using **your own copy** of the SP-303 v1.02 update.
+Runs the 26 SP-303 effects and 83 SP-808 effect patches as a VST3 / AU / standalone, using **your own copies** of the
+SP-303 v1.02 and SP-808 v1.050 updates. Either one works alone.
 This project contains no Roland code or data.
 
 ## Build
@@ -11,7 +12,8 @@ attaches them to the run under "Artifacts". Builds are unsigned.
 
 ## Use
 Open the plugin, click **Load firmware...** and pick the update `.zip` (or any one of its `.mid` files). It is remembered.
-Delay and Slicer follow the host tempo.
+Each machine has its own slot; switch with the **303 / 808** menu. 808 patches have up to six knobs, the controls the patch assigns.
+The 303's Delay and Slicer, and any 808 patch with Tempo Sync on, follow the host tempo.
 
 Command line: `sp303render <folder with .mid files> <effect 0-25> <k1> <k2> <k3> in.f32 out.f32`
 (stereo float32 at 44.1 kHz). Run it with only the folder to list the effects.
@@ -21,8 +23,9 @@ Command line: `sp303render <folder with .mid files> <effect 0-25> <k1> <k2> <k3>
 - `core/V850` small CPU interpreter for the knob-mapping functions
 - `core/Mr2` the effects DSP
 - `core/Engine` ties them together
-- `plugin/` JUCE wrapper, `docs/MR2_DSP.md` what was learned and how sure it is
+- `core/Sp808`, `core/H8s`, `core/Esp2` the same for the SP-808: loader and engine, CPU, DSP
+- `plugin/` JUCE wrapper, `docs/MR2_DSP.md` and `docs/SP808.md` what was learned and how sure it is
 
 ## Licences
-JUCE is AGPLv3 or commercial. Do not distribute Roland's firmware with builds, and avoid BOSS, Roland or
-SP-303 in a product name. Get legal advice before selling this.
+JUCE is AGPLv3 or commercial. Do not distribute Roland's firmware with builds, and avoid BOSS, Roland, SP-303 or
+SP-808 in a product name. Get legal advice before selling this.
