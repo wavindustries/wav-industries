@@ -2,3 +2,5 @@ build/
 *.mid
 *.zip
 *.bin
+*.BIN
+*.MID

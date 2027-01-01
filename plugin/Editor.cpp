@@ -15,7 +15,10 @@ void FxEditor::Look::drawRotarySlider(Graphics& g, int x, int y, int w, int h, f
 }
 FxEditor::FxEditor(FxProcessor& p) : AudioProcessorEditor(p), proc(p) {
     setLookAndFeel(&look); auto& s = p.state;
-    machine.addItem("303", 1); machine.addItem("808", 2); addAndMakeVisible(machine); ma = std::make_unique<AudioProcessorValueTreeState::ComboBoxAttachment>(s, "machine", machine);
+    machine.addItem("303", 1); machine.addItem("404", 3); machine.addItem("808", 2); addAndMakeVisible(machine);
+    machine.onChange = [this] { if (const int id = machine.getSelectedId(); id > 0) chooseMachine(id - 1); };
+    for (int i = 0; i < sp404::kEffectCount; ++i) { if (i == 0) effect404.addSectionHeading("Main"); if (i == 5) effect404.addSectionHeading("MFX"); effect404.addItem(sp404::kEffects[i].name, i + 1); }
+    addChildComponent(effect404); ea4 = std::make_unique<AudioProcessorValueTreeState::ComboBoxAttachment>(s, "effect404", effect404);
     addChildComponent(patch); patch.setTextWhenNothingSelected("No 808 update loaded");
     pa = std::make_unique<ParameterAttachment>(*s.getParameter("patch808"), [this](float v) { patch.setSelectedId(int(v + 0.5f) + 1, dontSendNotification); }); pa->sendInitialUpdate();
     patch.onChange = [this] { if (const int id = patch.getSelectedId(); id > 0) pa->setValueAsCompleteGesture(float(id - 1)); };
@@ -30,13 +33,22 @@ FxEditor::FxEditor(FxProcessor& p) : AudioProcessorEditor(p), proc(p) {
     knob(in, inL, "in", 3); knob(out, outL, "out", 4); inL.setText("Input", dontSendNotification); outL.setText("Output", dontSendNotification);
     addAndMakeVisible(bypass); ba = std::make_unique<AudioProcessorValueTreeState::ButtonAttachment>(s, "bypass", bypass);
     addAndMakeVisible(loadB); addAndMakeVisible(status); status.setColour(Label::textColourId, kDim); status.setFont(FontOptions(13.f));
-    loadB.onClick = [this] { chooser = std::make_unique<FileChooser>("Choose an SP-303 v1.02 or SP-808 v1.050 update (.zip, or any of its .mid files)", File(), "*.zip;*.mid");
+    loadB.onClick = [this] { chooser = std::make_unique<FileChooser>("Choose an SP-303 v1.02, SP-404 v1.04 or SP-808 v1.050 update (.zip, .bin or .mid)", File(), "*.zip;*.mid;*.bin");
         chooser->launchAsync(FileBrowserComponent::openMode | FileBrowserComponent::canSelectFiles, [this](const FileChooser& c) { if (c.getResult().existsAsFile()) load(c.getResult()); }); };
     setSize(780, 290); timerCallback(); startTimerHz(10);
 }
 void FxEditor::load(const File& f) {
     int m = 0; error = proc.loadFirmware(f, true, &m);
-    if (error.isEmpty()) machine.setSelectedId(m + 1);      // show what was just loaded
+    if (error.isEmpty() && m != proc.currentMachine()) chooseMachine(m);      // show what was just loaded
+    timerCallback();
+}
+void FxEditor::set(const String& id, float v) { auto* p = proc.state.getParameter(id); p->beginChangeGesture(); p->setValueNotifyingHost(p->convertTo0to1(v)); p->endChangeGesture(); }
+// The 303 and 404 share the three knobs, so moving between them keeps the same effect where both have it: easy to compare.
+void FxEditor::chooseMachine(int m) {
+    const int was = proc.currentMachine();
+    if (was == FxProcessor::m303 && m == FxProcessor::m404) { for (int i = 0; i < sp404::kEffectCount; ++i) if (effect.getText() == sp404::kEffects[i].name) set("effect404", float(i)); }
+    if (was == FxProcessor::m404 && m == FxProcessor::m303) { for (int i = 0; i < 26; ++i) if (effect404.getText() == sp303::kEffects[i].name) set("effect", float(i)); }
+    set("mode404", m == FxProcessor::m404 ? 1.f : 0.f); if (m != FxProcessor::m404) set("machine", m == FxProcessor::m808 ? 1.f : 0.f);
     timerCallback();
 }
 void FxEditor::fillPatches() {
@@ -48,24 +60,28 @@ void FxEditor::fillPatches() {
     patch.setSelectedId(proc.currentPatch() + 1, dontSendNotification);
 }
 void FxEditor::setMachine(int m) {
-    shownMachine = m; const bool b = m == FxProcessor::m808; effect.setVisible(!b); patch.setVisible(b); chain.setVisible(b);
+    shownMachine = m; const bool b = m == FxProcessor::m808; effect.setVisible(m == FxProcessor::m303); effect404.setVisible(m == FxProcessor::m404); shown = -1; patch.setVisible(b); chain.setVisible(b);
     for (int i = 0; i < 3; ++i) { knobs[i].setVisible(!b); labels[i].setVisible(!b); } shownPatch = -1;
     if (!b) for (int i = 0; i < 6; ++i) { macros[i].setVisible(false); macroL[i].setVisible(false); }
 }
 void FxEditor::timerCallback() {
     if (const auto l = proc.patches(); l != list) { list = l; if (list) fillPatches(); shownPatch = -1; }
     const int m = proc.currentMachine(); if (m != shownMachine) setMachine(m);
-    if (const int e = effect.getSelectedItemIndex(); e != shown && e >= 0) { shown = e; for (int i = 0; i < 3; ++i) labels[i].setText(sp303::kEffects[e].knob[i], dontSendNotification); }
+    if (machine.getSelectedId() != m + 1 && !machine.isPopupActive()) machine.setSelectedId(m + 1, dontSendNotification);
+    const bool is404 = m == FxProcessor::m404;
+    if (const int e = (is404 ? effect404 : effect).getSelectedItemIndex(); e != shown && e >= 0) { shown = e; for (int i = 0; i < 3; ++i) labels[i].setText(is404 ? sp404::kEffects[e].knob[i] : sp303::kEffects[e].knob[i], dontSendNotification); }
     if (const int p = proc.currentPatch(); m == FxProcessor::m808 && p != shownPatch) { shownPatch = p; const bool ok = list && p < int(list->size());
         chain.setText(ok ? String((*list)[size_t(p)].blocks) : String(), dontSendNotification);
         for (int i = 0; i < 6; ++i) { const auto* x = ok ? &(*list)[size_t(p)].macros[size_t(i)] : nullptr; const bool on = x && x->param >= 0 && x->min != x->max;
             macros[i].setVisible(on); macroL[i].setVisible(on); if (on) { macroL[i].setText(x->name, dontSendNotification); macros[i].updateText(); macros[i].setDoubleClickReturnValue(true, x->position()); } } }
-    status.setText(error.isNotEmpty() ? "Could not load: " + error : proc.hasFirmware(m) ? (m == FxProcessor::m808 ? "SP-808 v1.050 update loaded" : "SP-303 v1.02 update loaded")
-        : String("Passing audio through. Load or drop your ") + (m == FxProcessor::m808 ? "SP-808 v1.050" : "SP-303 v1.02") + " update to start.", dontSendNotification);
+    static const char* kUpdate[] = {"SP-303 v1.02", "SP-808 v1.050", "SP-404 v1.04"};
+    String t = error.isNotEmpty() ? "Could not load: " + error : proc.hasFirmware(m) ? String(kUpdate[m]) + " update loaded" : String("Passing audio through. Load or drop your ") + kUpdate[m] + " update to start.";
+    if (error.isEmpty() && is404 && shown >= 27 && proc.hasFirmware(m)) t << ". Turn the right knob up while audio plays to catch a loop.";
+    status.setText(t, dontSendNotification);
 }
 void FxEditor::paint(Graphics& g) { g.fillAll(kBg); g.setColour(kInk); g.setFont(FontOptions(19.f, Font::bold)); g.drawText("MR2 FX", 20, 14, 120, 28, Justification::centredLeft); g.setColour(Colour(0xff454a52)); g.fillRect(612, 62, 1, 172); }
 void FxEditor::resized() {
-    machine.setBounds(110, 14, 70, 28); effect.setBounds(190, 14, 250, 28); patch.setBounds(190, 14, 250, 28); bypass.setBounds(660, 14, 100, 28);
+    machine.setBounds(110, 14, 70, 28); effect.setBounds(190, 14, 250, 28); effect404.setBounds(190, 14, 250, 28); patch.setBounds(190, 14, 250, 28); bypass.setBounds(660, 14, 100, 28);
     for (int i = 0; i < 3; ++i) { labels[i].setBounds(70 + i * 160, 62, 160, 20); knobs[i].setBounds(97 + i * 160, 84, 105, 130); }
     for (int i = 0; i < 6; ++i) { macroL[i].setBounds(10 + i * 99, 74, 99, 20); macros[i].setBounds(17 + i * 99, 96, 85, 110); } chain.setBounds(16, 216, 590, 20);
     inL.setBounds(620, 62, 72, 20); in.setBounds(624, 92, 66, 92); outL.setBounds(696, 62, 72, 20); out.setBounds(700, 92, 66, 92);
