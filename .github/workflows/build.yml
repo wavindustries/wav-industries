@@ -1,0 +1,30 @@
+name: build NOSUM
+on: [push, workflow_dispatch]
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build --config Release --parallel
+      - uses: actions/upload-artifact@v4
+        with: { name: NOSUM-Windows, path: build/NOSUM_artefacts/Release }
+  mac:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64"
+      - run: cmake --build build --config Release --parallel
+      # Ad-hoc sign (Apple silicon needs a signature) and zip, because artifact upload drops file permissions.
+      - run: |
+          cd build/NOSUM_artefacts/Release
+          mkdir out
+          for b in VST3/NOSUM.vst3 AU/NOSUM.component Standalone/NOSUM.app; do
+            codesign --force --deep -s - "$b"
+            codesign --verify --deep "$b"
+            cp -R "$b" out/
+          done
+          lipo -info out/NOSUM.vst3/Contents/MacOS/NOSUM
+          ditto -c -k out "$GITHUB_WORKSPACE/NOSUM-Mac.zip"
+      - uses: actions/upload-artifact@v4
+        with: { name: NOSUM-Mac, path: NOSUM-Mac.zip }
