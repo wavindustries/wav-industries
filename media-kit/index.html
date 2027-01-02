@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PK Waves media kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eceef6;--ink:#1b1733;--soft:#4b4768;--holo:linear-gradient(115deg,#ffb3e6 0%,#b9c7ff 22%,#9ff5ff 42%,#d8ffb0 60%,#ffe6a8 76%,#ffb3e6 100%);--glass:rgba(255,255,255,.55);--edge:rgba(255,255,255,.9);--hot:#ff3fb4;--line:rgba(27,23,51,.14)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:light;font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(38px,6vw,62px);font-weight:900;letter-spacing:-.01em}
+h2{font-size:clamp(28px,3.8vw,42px);font-weight:700;margin-bottom:14px}
+h3{font-size:18px;font-weight:700;margin-bottom:8px}
+p{margin:0 0 14px;max-width:64ch}
+a{color:inherit}
+.chrome{background:linear-gradient(180deg,#2a2550 0%,#6b6a9a 45%,#f2f3ff 52%,#8d8cc0 60%,#2a2550 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.band{position:relative;padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto;position:relative}
+.draft{background:var(--ink);color:#fff;font-size:14px;font-weight:500;padding:10px max(5vw,16px);text-align:center}
+.fill{display:inline-block;border:1.5px dashed currentColor;border-radius:999px;padding:1px 12px;font-style:italic;font-weight:500;opacity:.8}
+.src{display:block;font-size:13px;color:var(--soft);margin-top:6px}
+/* hero */
+.hero{background:radial-gradient(60% 80% at 85% 20%,#c9f7ff 0,transparent 60%),radial-gradient(50% 70% at 10% 90%,#ffd1f0 0,transparent 60%),radial-gradient(40% 50% at 50% 50%,#eaffd0 0,transparent 70%),var(--bg);overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero .lede{font-size:clamp(18px,2vw,21px);color:var(--soft);margin-top:18px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;font-weight:600;text-decoration:none;border:1.5px solid var(--edge);background:var(--glass);box-shadow:inset 0 1px 0 #fff,0 6px 18px rgba(27,23,51,.12)}
+.btn.main{background:var(--holo);color:var(--ink)}
+.btn:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.stage{position:relative;aspect-ratio:1;max-width:520px;width:100%;margin-inline:auto}
+.cd{position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle,transparent 0 11%,#d9dbe8 11.5% 16%,rgba(255,255,255,.0) 16.5%),conic-gradient(from 20deg,#ffb3e6,#b9c7ff,#9ff5ff,#d8ffb0,#ffe6a8,#ffb3e6,#c7b9ff,#9ff5ff,#ffb3e6);box-shadow:0 30px 60px rgba(27,23,51,.25),inset 0 0 0 2px rgba(255,255,255,.8)}
+.cd::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,rgba(255,255,255,.0) 0 3px,rgba(255,255,255,.18) 3px 4px),linear-gradient(135deg,rgba(255,255,255,.75) 0%,rgba(255,255,255,0) 35%,rgba(255,255,255,0) 60%,rgba(255,255,255,.55) 80%,rgba(255,255,255,0) 100%)}
+.cd::after{content:"";position:absolute;inset:44%;border-radius:50%;background:var(--bg);box-shadow:inset 0 2px 6px rgba(27,23,51,.35)}
+.cd span{position:absolute;left:50%;top:26%;transform:translateX(-50%);font:900 clamp(18px,3vw,30px)/1 Unbounded,sans-serif;color:var(--ink);white-space:nowrap;mix-blend-mode:multiply}
+.cd i{position:absolute;left:50%;bottom:24%;transform:translateX(-50%);font:600 13px/1 Inter,sans-serif;font-style:normal;color:var(--ink);letter-spacing:.02em;opacity:.7;white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){.cd{animation:spin 24s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:clamp(28px,4vw,48px)}
+.facts div,.card,.idea{background:var(--glass);border:1.5px solid var(--edge);border-radius:20px;box-shadow:inset 0 1px 0 #fff,0 10px 30px rgba(27,23,51,.08);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.facts div{padding:16px 18px}
+.facts b{display:block;font-family:Unbounded,sans-serif;font-size:clamp(20px,2.6vw,30px);line-height:1.15}
+.facts span{color:var(--soft);font-size:14.5px}
+/* sound */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 18px}
+.tags span{background:var(--holo);border-radius:999px;padding:6px 16px;font-size:15px;font-weight:500;box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+.tl{list-style:none;margin:8px 0 0;padding:0}
+.tl li{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tl .y{font-family:Unbounded,sans-serif;font-weight:700;font-size:15px;padding-top:2px}
+.tl i{color:var(--soft);font-style:normal;font-size:15px}
+.tl .new .y{color:var(--hot)}
+/* numbers */
+.nums{background:var(--holo);background-size:200% 200%}
+@media(prefers-reduced-motion:no-preference){.nums{animation:shift 14s ease-in-out infinite}@keyframes shift{50%{background-position:100% 100%}}}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+.card{padding:18px 20px 16px;background:rgba(255,255,255,.6)}
+.card b{display:block;font-family:Unbounded,sans-serif;font-size:clamp(30px,3.6vw,40px);line-height:1.1;margin:4px 0 4px}
+.card.empty b{color:rgba(27,23,51,.3)}
+.card small{font-size:14px;color:var(--soft)}
+/* brands */
+.ideas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+.idea{padding:20px}
+.idea::before{content:"";display:block;width:40px;height:40px;border-radius:50%;background:conic-gradient(#ffb3e6,#b9c7ff,#9ff5ff,#d8ffb0,#ffe6a8,#ffb3e6);box-shadow:inset 0 0 0 10px rgba(255,255,255,.55);margin-bottom:12px}
+.idea p{color:var(--soft);font-size:15.5px;margin:0}
+.ways{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.ways span{border:1.5px solid var(--ink);border-radius:999px;padding:9px 18px;font-weight:500}
+/* contact */
+.contact{background:var(--ink);color:#f4f3ff}
+.contact .chrome{background:linear-gradient(180deg,#fff 0%,#c9c8ef 45%,#ffffff 52%,#9ff5ff 62%,#ffb3e6 100%);-webkit-background-clip:text;background-clip:text}
+.contact p{color:#c9c6e6}
+.rows{display:grid;gap:6px;margin-top:6px}
+.rows div{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.18)}
+.rows b,.rows a{font-weight:600}
+footer{background:var(--ink);color:#a9a6c8;font-size:14px;border-top:1px solid rgba(255,255,255,.12)}
+@media(max-width:820px){.hero .wrap,.two{grid-template-columns:minmax(0,1fr)}.stage{max-width:360px}.grid,.ideas{grid-template-columns:repeat(2,minmax(0,1fr))}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.grid,.ideas{grid-template-columns:minmax(0,1fr)}.rows div{grid-template-columns:minmax(0,1fr);gap:2px}}
+</style>
+</head>
+<body>
+
+
+<header class="band hero">
+ <div class="wrap">
+  <div>
+   <h1 class="chrome">hey. i'm pk waves.</h1>
+   <p class="lede">been making music in my room since 2016 and honestly never stopped. some of it's lofi, some of it's house or hyperpop or rap, depends what week you catch me. if that sounds like your thing, hit me up.</p>
+   <div class="btns">
+    <a class="btn main" href="https://pkwaves.bandcamp.com/album/brainwaves">listen on bandcamp</a>
+    <a class="btn" href="https://open.spotify.com/artist/2sHAx1bnSNCAI5bNWdIYnB">listen on spotify</a>
+    <a class="btn" href="#contact">work with me</a>
+   </div>
+  </div>
+  <div class="stage" role="img" aria-label="A spinning holographic CD labelled PK Waves, with sparkles around it">
+   <div class="cd"><span>PK WAVES</span><i>glowtheory ii · 2026</i></div>
+   <svg viewBox="0 0 100 100" aria-hidden="true">
+    <defs><linearGradient id="sp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#b9c7ff"/></linearGradient></defs>
+    <g fill="url(#sp)" stroke="#1b1733" stroke-width=".35">
+     <path d="M9 14 L10.6 19.4 L16 21 L10.6 22.6 L9 28 L7.4 22.6 L2 21 L7.4 19.4Z"/>
+     <path d="M88 6 L89 9.5 L92.5 10.5 L89 11.5 L88 15 L87 11.5 L83.5 10.5 L87 9.5Z"/>
+     <path d="M92 74 L93.6 79.4 L99 81 L93.6 82.6 L92 88 L90.4 82.6 L85 81 L90.4 79.4Z"/>
+     <path d="M14 84 L15 87.5 L18.5 88.5 L15 89.5 L14 93 L13 89.5 L9.5 88.5 L13 87.5Z"/>
+    </g>
+   </svg>
+  </div>
+ </div>
+ <div class="wrap facts">
+  <div><b>2016</b><span>when it started</span></div>
+  <div><b>31</b><span>releases on bandcamp, somehow</span></div>
+  <div><b>4</b><span>projects from aug to dec 2026</span></div>
+  <div><b>Hartford, CT</b><span>home base</span></div>
+ </div>
+</header>
+
+<section class="band">
+ <div class="wrap two">
+  <div>
+   <h2 class="chrome">what it sounds like</h2>
+   <p>i don't really do genres. my bandcamp tags go from lofi and experimental to house, hyperpop, rap and even disco, and that's kind of the whole point.</p>
+   <div class="tags"><span>lofi</span><span>house</span><span>hyperpop</span><span>rap</span><span>experimental</span><span>disco</span></div>
+   <p>the early stuff like envelopes and granular is quiet lofi sketches, envelopes is literally three tracks under two minutes. brainwaves was a halloween 2020 tape with pudding brain where the house and rap side crept in. then this year i kinda lost it and dropped four projects in five months, ending on the glowtheory pair.</p>
+   <p><b>why i do it:</b> i make music to accelerate and continue carving a path ahead that others before me have set.</p>
+  </div>
+  <div>
+   <h3>a few along the way</h3>
+   <ol class="tl">
+    <li><span class="y">2018</span><div>Envelopes <i>three little lofi letters</i></div></li>
+    <li><span class="y">2019</span><div>Granular and Ultraviolet Scenes <i>experimental, lofi</i></div></li>
+    <li><span class="y">2020</span><div>BRAINWAVES with Pudding Brain <i>out October 31</i></div></li>
+    <li class="new"><span class="y">Aug 2026</span><div>GUTTERBALL TAPE</div></li>
+    <li class="new"><span class="y">Sep 2026</span><div>Memory Dispersal Unit</div></li>
+    <li class="new"><span class="y">Nov 2026</span><div>glowtheory i</div></li>
+    <li class="new"><span class="y">Dec 2026</span><div>glowtheory ii <i>newest</i></div></li>
+   </ol>
+  </div>
+ </div>
+</section>
+
+<section class="band nums">
+ <div class="wrap">
+  <h2>who's listening</h2>
+  <p>small but real. counts as of january 1, 2027.</p>
+  <div class="grid">
+   <div class="card">Instagram followers<b>872</b><small>as of january 1, 2027</small></div>
+   <div class="card">SoundCloud followers<b>346</b><small>27 tracks up</small></div>
+   <div class="card">Spotify monthly listeners<b>27</b><small>from the public artist page</small></div>
+   <div class="card">Top Spotify track plays<b>2,368</b><small>Black Mass (Extended)</small></div>
+   <div class="card">Top countries<b>US · MX · IN</b><small>US, then Mexico, then India</small></div>
+   <div class="card">Main age range<b>25–34</b><small>most of my listeners</small></div>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2 class="chrome">brands that make sense</h2>
+  <p>i'm not trying to slap a logo on everything. i'd rather work with a few brands that actually fit the music. here's where i think it clicks.</p>
+  <div class="ideas">
+   <div class="idea"><h3>studio gear and software</h3><p>headphones, controllers, plugins, daws. i'm using this stuff every day anyway, so showing it in a real session doesn't feel like an ad.</p></div>
+   <div class="idea"><h3>streetwear and merch</h3><p>just opened <a href="../">.wav industries</a>, my own little merch shop, so your brand could be on one of the first drops. tie it to a release and it would go hard.</p></div>
+   <div class="idea"><h3>drinks and late-night snacks</h3><p>sodas, energy drinks, coffee, chips. whatever's on the desk at 3am when a beat finally works.</p></div>
+   <div class="idea"><h3>games, skate and video</h3><p>31 releases is a lot of music just sitting there. game soundtracks, skate edits, creator videos, ads, take your pick.</p></div>
+   <div class="idea"><h3>hartford spots</h3><p>venues, record shops, cafes, events around connecticut that want somebody local.</p></div>
+   <div class="idea"><h3>creator apps</h3><p>apps for making or sharing music. i'll actually use it, which is probably the best demo you'll get.</p></div>
+  </div>
+  <div class="ways">
+   <span>a track made for your thing</span><span>sponsored tape</span><span>studio session content</span><span>merch drop together</span><span>live set or listening party</span><span>license something from the catalog</span>
+  </div>
+ </div>
+</section>
+
+<section class="band contact" id="contact">
+ <div class="wrap two">
+  <div>
+   <h2 class="chrome">let's make something</h2>
+   <p>if any of this sounds like your brand, email me and tell me what you're thinking. i check it, just maybe not right away.</p>
+  </div>
+  <div class="rows">
+   <div><b>Email</b><span>realpkwaves@gmail.com</span></div>
+   <div><b>Bandcamp</b><a href="https://pkwaves.bandcamp.com/album/brainwaves">pkwaves.bandcamp.com</a></div>
+   <div><b>Spotify</b><a href="https://open.spotify.com/artist/2sHAx1bnSNCAI5bNWdIYnB">PK Waves on Spotify</a></div>
+   <div><b>SoundCloud</b><a href="https://soundcloud.com/pkwaves">soundcloud.com/pkwaves</a></div>
+   <div><b>Instagram</b><a href="https://instagram.com/pkwaves">instagram.com/pkwaves</a></div>
+   <div><b>Merch</b><a href="../">.wav industries</a></div>
+  </div>
+ </div>
+</section>
+
+<footer class="band"><div class="wrap">pk waves · hartford, ct · numbers last checked january 1, 2027</div></footer>
+
+</body>
+</html>
